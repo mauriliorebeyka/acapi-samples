@@ -33,6 +33,10 @@ public class DiceWar extends GameSetup {
 	@Override
 	public void playerSetup(Player player) {
 		player.getAttribute("VP", Types.integer()).setValue(0);
+		//TODO having to explicitly set this parameter just to ensure game flow is not broken looks very
+		//weird and counter-intuitive. Review the whole logic along with GameFlow and GameSetup to make a simple 
+		//Game flow more transparent to the user if they don't want a custom passing turn logic
+		player.getAttribute("PASSED_TURN", Types.BOOLEAN).setValue(false);
 
 		Actionable throwOneDieActionable = new ThrowDiceSetActionable<Integer>("Throw One Dice",
 				DieBuilder.buildBasicDiceSet(1, 6));
@@ -42,17 +46,17 @@ public class DiceWar extends GameSetup {
 				v -> v + player.getAttribute("DICE_ROLL", Types.diceSetOf(Types.integer())).getValue().getSum());
 
 		Play.Builder builder = new Play.Builder();
-		builder.origin(player).name("THROW_ONE_DICE").condition(Checker.whenPlayable().isCurrentPlayer())
+		builder.origin(player).id("THROW_ONE_DICE").condition(Checker.whenPlayable().isCurrentPlayer())
 				.actionables(Arrays.asList(throwOneDieActionable, changeAttribute));
 		player.setPlays(List.of(builder.build()));
 	}
 
 	@Override
 	public void gameSetup(Game game) {
-		Play endTurne = new Play.Builder().name("End Turn").actionable(new EndTurnActionable()).build();
-		game.registerAfterTrigger(new Trigger(endTurne, "Add VP"));
-		Play nextRound = new Play.Builder().name("Next Round").actionable(new EndRoundActionable()).build();
-		Play endGame = new Play.Builder().name("End Game").game(game).actionable(new EndGameActionable()).build();
+		Play endTurn = new Play.Builder().id("End Turn").actionable(new EndTurnActionable()).build();
+		game.registerAfterTrigger(new Trigger(endTurn, "Add VP"));
+		Play nextRound = new Play.Builder().id("Next Round").actionable(new EndRoundActionable()).build();
+		Play endGame = new Play.Builder().id("End Game").game(game).actionable(new EndGameActionable()).build();
 		game.registerAfterTrigger(
 				new Trigger(Checker.whenActionable().custom(p -> p.getParent().getGame().getGameFlow().getRound() == 2),
 						endGame, "ALL"));
@@ -72,9 +76,9 @@ public class DiceWar extends GameSetup {
 		Game game = diceWar.newGame();
 		Player player1 = game.getPlayers().get(0);
 		Player player2 = game.getPlayers().get(1);
-		game.declarePlay(player1.getPlays().get(0), player1);
+		game.declarePlay(player1, player1.getPlays().get(0), player1);
 		game.executeAll();
-		game.declarePlay(player2.getPlays().get(0), player2);
+		game.declarePlay(player2, player2.getPlays().get(0), player2);
 		game.executeAll();
 	}
 

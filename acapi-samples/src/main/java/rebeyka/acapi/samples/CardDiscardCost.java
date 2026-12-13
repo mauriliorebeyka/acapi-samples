@@ -49,7 +49,7 @@ public class CardDiscardCost extends GameSetup {
 		discardCost.setCostActionable(discardCostActionable);
 		Actionable throwOneDieActionable = new ThrowDiceSetActionable<Integer>("Throw One Dice",
 				DieBuilder.buildBasicDiceSet(1, 6));
-		Play.Builder builder = new Play.Builder().name("PLAY").cost(discardCost).origin(player)
+		Play.Builder builder = new Play.Builder().id("PLAY").cost(discardCost).origin(player)
 				.actionables(List.of(throwOneDieActionable, move));
 		player.setPlays(List.of(builder.build()));
 	}
@@ -62,10 +62,10 @@ public class CardDiscardCost extends GameSetup {
 		Player player = game.find().player("Player");
 		Play play = game.find().play(player, "PLAY");
 		List<Playable> hand = new ArrayList<Playable>(player.getPlayArea("HAND").getAll());
-		game.declarePlay(play, List.of(hand.get(6)), false);
+		game.declarePlay(player, play, List.of(hand.get(6)));
 		game.setSelectedChoices(List.of(hand.get(8), hand.get(9)));
 		game.executeAll();
-		game.declarePlay(play, List.of(hand.get(1)), false);
+		game.declarePlay(player, play, List.of(hand.get(1)));
 		game.setSelectedChoices(List.of(hand.get(3), hand.get(4)));
 		game.executeAll();
 		System.out.println(game.find().playArea("HAND").getAll());
